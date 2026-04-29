@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Query Form</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="form-card">
+      <div class="form-header">
+        <p class="small-title">Customer Support</p>
+        <h1>Send Your Query</h1>
+        <p class="subtitle">
+          Fill out the form below and our admin team will review your message.
+        </p>
+      </div>
+
+      <form id="queryForm">
+        <div class="input-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="example@gmail.com" required />
+        </div>
+
+        <div class="input-group">
+          <label for="subject">Query Subject</label>
+          <input type="text" id="subject" name="subject" placeholder="Enter query subject" required />
+        </div>
+
+        <div class="input-group">
+          <label for="message">Your Query</label>
+          <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+        </div>
+
+        <button type="submit">Submit Query</button>
+
+        <p id="responseMessage"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("queryForm");
+    const responseMessage = document.getElementById("responseMessage");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      responseMessage.textContent = "Sending your query...";
+      responseMessage.style.color = "#4b6043";
+
+      const formData = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        subject: document.getElementById("subject").value,
+        message: document.getElementById("message").value
+      };
+
+      try {
+        const response = await fetch("http://localhost:3000/send-query", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          responseMessage.textContent = "Your query has been submitted successfully.";
+          responseMessage.style.color = "green";
+          form.reset();
+        } else {
+          responseMessage.textContent = "Something went wrong. Please try again.";
+          responseMessage.style.color = "red";
+        }
+      } catch (error) {
+        responseMessage.textContent = "Server is not running. Please try again later.";
+        responseMessage.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
